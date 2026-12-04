@@ -1,0 +1,154 @@
+system4\shift_orchestrator\db.py:3: Tier 2 of the state hierarchy is the cold store: every defect lives here and is
+system4\shift_orchestrator\db.py:5: hot state instead of holding the raw rows in context.
+system4\shift_orchestrator\db.py:16: SHIFT_HOURS = 8
+system4\shift_orchestrator\db.py:17: SHIFT_ORDER = ["A", "B", "C"]
+system4\shift_orchestrator\db.py:18: SHIFT_COUNTS = {"A": 18, "B": 18, "C": 17}
+system4\shift_orchestrator\db.py:24: shift TEXT NOT NULL,
+system4\shift_orchestrator\db.py:35: def shift_index(shift: str) -> int:
+system4\shift_orchestrator\db.py:36: return SHIFT_ORDER.index(shift)
+system4\shift_orchestrator\db.py:39: def shift_start(shift: str) -> datetime:
+system4\shift_orchestrator\db.py:40: return BASE + timedelta(hours=SHIFT_HOURS * shift_index(shift))
+system4\shift_orchestrator\db.py:43: def shift_end(shift: str) -> datetime:
+system4\shift_orchestrator\db.py:44: return BASE + timedelta(hours=SHIFT_HOURS * (shift_index(shift) + 1))
+system4\shift_orchestrator\db.py:52: for shift in SHIFT_ORDER:
+system4\shift_orchestrator\db.py:53: count = SHIFT_COUNTS[shift]
+system4\shift_orchestrator\db.py:54: start = shift_start(shift)
+system4\shift_orchestrator\db.py:57: minutes = int((offset_index + 1) * (SHIFT_HOURS * 60) / (count + 1))
+system4\shift_orchestrator\db.py:71: "shift": shift,
+system4\shift_orchestrator\db.py:99: "(id, shift, surface, severity, status, created_at, summary) "
+system4\shift_orchestrator\db.py:100: "VALUES (:id, :shift, :surface, :severity, :status, :created_at, :summary)",
+system4\shift_orchestrator\db.py:112: return int(connection.execute("SELECT COUNT(*) FROM defects").fetchone()[0])
+system4\shift_orchestrator\db.py:120: "SELECT COUNT(*) FROM defects WHERE created_at <= ?", (cutoff,)
+system4\shift_orchestrator\db.py:128: """The SQL pre-filter: only rows newer than the cursor and inside the shift."""
+system4\shift_orchestrator\db.py:131: "SELECT id, shift, surface, severity, status, created_at, summary "
+system4\shift_orchestrator\db.py:132: "FROM defects WHERE created_at > ? AND created_at <= ? "
+system4\shift_orchestrator\db.py:141: "SELECT id, shift, surface, severity, status, created_at, summary "
+system4\shift_orchestrator\orchestrator.py:3: Each shift is a fresh session. The orchestrator gives the session only the hot
+system4\shift_orchestrator\orchestrator.py:4: state plus the rows that survived the SQL pre-filter, checkpoints after every
+system4\shift_orchestrator\orchestrator.py:5: row so a crash can resume, and forks read-only investigations that never write
+system4\shift_orchestrator\orchestrator.py:6: back into the shared state.
+system4\shift_orchestrator\orchestrator.py:24: shift_end,
+system4\shift_orchestrator\orchestrator.py:25: shift_start,
+system4\shift_orchestrator\orchestrator.py:27: from .state import (
+system4\shift_orchestrator\orchestrator.py:28: STALENESS_THRESHOLD_SECONDS,
+system4\shift_orchestrator\orchestrator.py:29: Checkpoint,
+system4\shift_orchestrator\orchestrator.py:30: HotState,
+system4\shift_orchestrator\orchestrator.py:31: append_scratchpad,
+system4\shift_orchestrator\orchestrator.py:37: """Raised by the crash-injection path to prove checkpoint recovery."""
+system4\shift_orchestrator\orchestrator.py:41: class ShiftResult:
+system4\shift_orchestrator\orchestrator.py:42: shift: str
+system4\shift_orchestrator\orchestrator.py:48: resumed: bool = False
+system4\shift_orchestrator\orchestrator.py:49: resumed_from: int = 0
+system4\shift_orchestrator\orchestrator.py:54: """A forked, read-only investigation of one critical defect."""
+system4\shift_orchestrator\orchestrator.py:62: def fork_investigation(
+system4\shift_orchestrator\orchestrator.py:70: f"- shift: {row['shift']}",
+system4\shift_orchestrator\orchestrator.py:81: lines.extend(["", "## Write-back", "None. This fork is read-only."])
+system4\shift_orchestrator\orchestrator.py:90: class ShiftOrchestrator:
+system4\shift_orchestrator\orchestrator.py:119: """A stale or never-started session must be replaced, not resumed."""
+system4\shift_orchestrator\orchestrator.py:134: Checkpoint(
+system4\shift_orchestrator\orchestrator.py:135: shift=meta["shift"],
+system4\shift_orchestrator\orchestrator.py:142: ).save(self.out_dir / "checkpoint.json")
+system4\shift_orchestrator\orchestrator.py:144: def run_shift(
+system4\shift_orchestrator\orchestrator.py:146: shift: str,
+system4\shift_orchestrator\orchestrator.py:149: ) -> ShiftResult:
+system4\shift_orchestrator\orchestrator.py:150: since = since or self.cursor or shift_start(shift).isoformat()
+system4\shift_orchestrator\orchestrator.py:151: until = shift_end(shift).isoformat()
+system4\shift_orchestrator\orchestrator.py:160: self._process(row, {"shift": shift, "since": since, "until": until})
+system4\shift_orchestrator\orchestrator.py:164: f"simulated crash after {processed_now} rows in shift {shift}"
+system4\shift_orchestrator\orchestrator.py:169: HotState(
+system4\shift_orchestrator\orchestrator.py:170: shift=shift,
+system4\shift_orchestrator\orchestrator.py:175: ).save(self.out_dir / "hot_state.json")
+system4\shift_orchestrator\orchestrator.py:176: Checkpoint(
+system4\shift_orchestrator\orchestrator.py:177: shift=shift,
+system4\shift_orchestrator\orchestrator.py:184: ).save(self.out_dir / "checkpoint.json")
+system4\shift_orchestrator\orchestrator.py:185: append_scratchpad(
+system4\shift_orchestrator\orchestrator.py:186: self.out_dir / "scratchpad.md",
+system4\shift_orchestrator\orchestrator.py:187: f"- shift {shift}: {len(window)} new defects, {critical} critical",
+system4\shift_orchestrator\orchestrator.py:189: return ShiftResult(
+system4\shift_orchestrator\orchestrator.py:190: shift=shift,
+system4\shift_orchestrator\orchestrator.py:198: def resume_shift(self) -> ShiftResult:
+system4\shift_orchestrator\orchestrator.py:199: """Resume the interrupted shift from its checkpoint, skipping seen rows."""
+system4\shift_orchestrator\orchestrator.py:201: checkpoint = Checkpoint.load(self.out_dir / "checkpoint.json")
+system4\shift_orchestrator\orchestrator.py:202: self._processed = set(checkpoint.processed_ids)
+system4\shift_orchestrator\orchestrator.py:203: self.processed_ids = list(checkpoint.processed_ids)
+system4\shift_orchestrator\orchestrator.py:204: self.counts = dict(checkpoint.counts)
+system4\shift_orchestrator\orchestrator.py:205: self.total_processed = checkpoint.processed
+system4\shift_orchestrator\orchestrator.py:206: self.cursor = checkpoint.since
+system4\shift_orchestrator\orchestrator.py:207: result = self.run_shift(checkpoint.shift, since=checkpoint.since)
+system4\shift_orchestrator\orchestrator.py:208: result.resumed = True
+system4\shift_orchestrator\orchestrator.py:209: result.resumed_from = len(checkpoint.processed_ids)
+system4\shift_orchestrator\orchestrator.py:212: # -- forked investigation ------------------------------------------
+system4\shift_orchestrator\orchestrator.py:213: def fork_investigations(
+system4\shift_orchestrator\orchestrator.py:222: investigation = fork_investigation(row, related)
+system4\shift_orchestrator\run.py:1: """CLI: python -m shift_orchestrator.run --demo."""
+system4\shift_orchestrator\run.py:9: from .db import all_rows, connect, fetch_window, init_schema, seed, shift_end
+system4\shift_orchestrator\run.py:10: from .orchestrator import ShiftOrchestrator, SimulatedCrash
+system4\shift_orchestrator\run.py:11: from .state import Checkpoint
+system4\shift_orchestrator\run.py:13: SHIFTS = ("A", "B", "C")
+system4\shift_orchestrator\run.py:18: prog="python -m shift_orchestrator.run",
+system4\shift_orchestrator\run.py:19: description="Run the Layer 3 multi-shift quality monitoring demo.",
+system4\shift_orchestrator\run.py:37: orchestrator = ShiftOrchestrator(db_path, out)
+system4\shift_orchestrator\run.py:39: results = [orchestrator.run_shift(shift) for shift in SHIFTS]
+system4\shift_orchestrator\run.py:49: crashed = ShiftOrchestrator(
+system4\shift_orchestrator\run.py:50: recovery_db, recovery_dir, since=shift_end("B").isoformat()
+system4\shift_orchestrator\run.py:54: crashed.run_shift("C", crash_after=7)
+system4\shift_orchestrator\run.py:58: before = Checkpoint.load(recovery_dir / "checkpoint.json")
+system4\shift_orchestrator\run.py:59: recovered = crashed.resume_shift()
+system4\shift_orchestrator\run.py:61: crashed.conn, shift_end("B").isoformat(), shift_end("C").isoformat()
+system4\shift_orchestrator\run.py:63: recovery_forks = crashed.fork_investigations(recovery_rows)
+system4\shift_orchestrator\run.py:66: "checkpoint_processed": before.processed,
+system4\shift_orchestrator\run.py:67: "resumed_rows": recovered.processed_now,
+system4\shift_orchestrator\run.py:70: "forks": len(recovery_forks),
+system4\shift_orchestrator\run.py:76: # Forked, read-only investigations for the critical rows in shift C.
+system4\shift_orchestrator\run.py:78: orchestrator.conn, shift_end("B").isoformat(), shift_end("C").isoformat()
+system4\shift_orchestrator\run.py:80: investigations = orchestrator.fork_investigations(c_rows)
+system4\shift_orchestrator\run.py:86: hot_path = out / "hot_state.json"
+system4\shift_orchestrator\run.py:87: state_bytes = hot_path.stat().st_size
+system4\shift_orchestrator\run.py:90: "shifts": [
+system4\shift_orchestrator\run.py:92: "shift": result.shift,
+system4\shift_orchestrator\run.py:101: "hot_state_bytes": state_bytes,
+system4\shift_orchestrator\run.py:103: "forks": [investigation.defect_id for investigation in investigations],
+system4\shift_orchestrator\run.py:112: "| Shift | New defects | Removed by pre-filter | Critical |",
+system4\shift_orchestrator\run.py:117: f"| {result.shift} | {result.new_defects} | "
+system4\shift_orchestrator\run.py:123: f"- Hot state: {state_bytes} bytes (raw data {raw_bytes} bytes)",
+system4\shift_orchestrator\run.py:124: f"- Recovery: resumed {recovered.processed_now} rows from "
+system4\shift_orchestrator\run.py:125: f"{recovered.resumed_from}, total {recovered.total_processed}, "
+system4\shift_orchestrator\run.py:127: f"- Forked investigations: {len(investigations)} (read-only)",
+system4\shift_orchestrator\run.py:133: print(f"shift A: {results[0].new_defects} new defects")
+system4\shift_orchestrator\run.py:134: print(f"shift B: {results[1].new_defects} new defects")
+system4\shift_orchestrator\run.py:135: print(f"shift C: {results[2].new_defects} new defects")
+system4\shift_orchestrator\run.py:137: print(f"state: {state_bytes} bytes vs raw {raw_bytes} bytes")
+system4\shift_orchestrator\run.py:139: f"recovery: resumed {recovered.processed_now} rows from "
+system4\shift_orchestrator\run.py:140: f"{recovered.resumed_from}, total {recovered.total_processed}"
+system4\shift_orchestrator\run.py:142: print(f"forks: {len(investigations)}")
+system4\shift_orchestrator\run.py:152: and state_bytes < 5000
+system4\shift_orchestrator\state.py:1: """Tiered state: compact hot state, a durable checkpoint and a scratchpad.
+system4\shift_orchestrator\state.py:3: Hot state is the only thing a fresh shift session receives besides the SQL
+system4\shift_orchestrator\state.py:15: STATE_VERSION = 1
+system4\shift_orchestrator\state.py:17: # A shift session that has not sent a heartbeat within this window is stale and
+system4\shift_orchestrator\state.py:18: # must be replaced with a fresh session rather than resumed.
+system4\shift_orchestrator\state.py:19: STALENESS_THRESHOLD_SECONDS = 300
+system4\shift_orchestrator\state.py:25: threshold: int = STALENESS_THRESHOLD_SECONDS,
+system4\shift_orchestrator\state.py:32: class HotState:
+system4\shift_orchestrator\state.py:33: """The compact summary carried between fresh shift sessions."""
+system4\shift_orchestrator\state.py:35: shift: str
+system4\shift_orchestrator\state.py:40: version: int = STATE_VERSION
+system4\shift_orchestrator\state.py:55: def load(cls, path: str | Path) -> "HotState":
+system4\shift_orchestrator\state.py:58: shift=payload["shift"],
+system4\shift_orchestrator\state.py:63: version=payload.get("version", STATE_VERSION),
+system4\shift_orchestrator\state.py:68: class Checkpoint:
+system4\shift_orchestrator\state.py:69: """Durable progress so a crashed shift can resume without replay."""
+system4\shift_orchestrator\state.py:71: shift: str
+system4\shift_orchestrator\state.py:89: def load(cls, path: str | Path) -> "Checkpoint":
+system4\shift_orchestrator\state.py:92: shift=payload["shift"],
+system4\shift_orchestrator\state.py:102: def append_scratchpad(path: str | Path, line: str) -> Path:
+system4\shift_orchestrator\state.py:103: """Append exactly one line to the shift scratchpad."""
+system4\shift_orchestrator\__init__.py:1: """Layer 3 multi-shift quality monitoring orchestrator."""
+system4\shift_orchestrator\__init__.py:5: ShiftOrchestrator,
+system4\shift_orchestrator\__init__.py:6: ShiftResult,
+system4\shift_orchestrator\__init__.py:8: fork_investigation,
+system4\shift_orchestrator\__init__.py:10: from .state import STALENESS_THRESHOLD_SECONDS
+system4\shift_orchestrator\__init__.py:14: "STALENESS_THRESHOLD_SECONDS",
+system4\shift_orchestrator\__init__.py:15: "ShiftOrchestrator",
+system4\shift_orchestrator\__init__.py:16: "ShiftResult",
+system4\shift_orchestrator\__init__.py:18: "fork_investigation",

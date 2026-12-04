@@ -1,0 +1,2 @@
+{"step": 1, "stop_reason": "tool_use", "text": "", "tool_calls": [{"id": "t1", "input": {}, "name": "classify_claim"}], "tool_results": [{"content": {"category": "medical", "confidence": 0.92, "documentation_complete": true, "notes": "", "urgent": false}, "is_error": false, "name": "classify_claim", "tool_use_id": "t1"}], "usage": {"input_tokens": 92, "output_tokens": 17}}
+{"step": 2, "stop_reason": "end_turn", "text": "Classification is complete; routing by policy.", "tool_calls": [], "tool_results": [], "usage": {"input_tokens": 45, "output_tokens": 7}}

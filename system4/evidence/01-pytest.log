@@ -1,0 +1,44 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- system4\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: system4
+configfile: pyproject.toml
+testpaths: tests
+collecting ... collected 33 items
+
+tests/test_cli.py::test_demo_exits_zero PASSED                           [  3%]
+tests/test_cli.py::test_demo_prints_shift_c_17 PASSED                    [  6%]
+tests/test_cli.py::test_demo_writes_db_and_state PASSED                  [  9%]
+tests/test_cli.py::test_demo_writes_recovery_and_fork PASSED             [ 12%]
+tests/test_cli.py::test_demo_hot_state_under_limit PASSED                [ 15%]
+tests/test_db.py::test_init_schema_creates_defects_table PASSED          [ 18%]
+tests/test_db.py::test_seed_is_deterministic PASSED                      [ 21%]
+tests/test_db.py::test_seed_counts_per_shift PASSED                      [ 24%]
+tests/test_db.py::test_total_defects_is_53 PASSED                        [ 27%]
+tests/test_db.py::test_prefilter_returns_only_shift_c PASSED             [ 30%]
+tests/test_db.py::test_prefilter_removed_history PASSED                  [ 33%]
+tests/test_db.py::test_prefilter_respects_upper_bound PASSED             [ 36%]
+tests/test_db.py::test_prefilter_ordered_by_created_at PASSED            [ 39%]
+tests/test_db.py::test_row_dict_has_expected_fields PASSED               [ 42%]
+tests/test_orchestrator.py::test_run_shift_a_processes_18 PASSED         [ 45%]
+tests/test_orchestrator.py::test_run_shift_b_processes_18 PASSED         [ 48%]
+tests/test_orchestrator.py::test_run_shift_c_processes_17 PASSED         [ 51%]
+tests/test_orchestrator.py::test_fresh_session_gets_only_new_rows PASSED [ 54%]
+tests/test_orchestrator.py::test_cursor_advances_after_shift PASSED      [ 57%]
+tests/test_orchestrator.py::test_crash_after_writes_checkpoint PASSED    [ 60%]
+tests/test_orchestrator.py::test_resume_processes_remaining_without_duplicates PASSED [ 63%]
+tests/test_orchestrator.py::test_full_replay_is_idempotent PASSED        [ 66%]
+tests/test_orchestrator.py::test_fork_investigation_does_not_write_back PASSED [ 69%]
+tests/test_orchestrator.py::test_fork_investigation_report_mentions_defect PASSED [ 72%]
+tests/test_state.py::test_hot_state_roundtrip PASSED                     [ 75%]
+tests/test_state.py::test_hot_state_under_5000_bytes PASSED              [ 78%]
+tests/test_state.py::test_hot_state_is_compact PASSED                    [ 81%]
+tests/test_state.py::test_checkpoint_roundtrip PASSED                    [ 84%]
+tests/test_state.py::test_checkpoint_tracks_processed_ids PASSED         [ 87%]
+tests/test_state.py::test_append_scratchpad_single_line PASSED           [ 90%]
+tests/test_state.py::test_append_scratchpad_multiple_lines PASSED        [ 93%]
+tests/test_state.py::test_append_scratchpad_creates_parent PASSED        [ 96%]
+tests/test_state.py::test_state_bytes_smaller_than_raw PASSED            [100%]
+
+============================= 33 passed in 6.13s ==============================
+exit code: 0

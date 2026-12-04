@@ -1,0 +1,1 @@
+{"action": "route", "case_id": "CLM-1004", "queue": "claims_vision", "reason": null, "steps": 3, "stop_reason": "end_turn", "tokens": 257}

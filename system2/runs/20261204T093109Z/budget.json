@@ -1,0 +1,12 @@
+{
+  "compressed_tokens": 444,
+  "control_score": 1,
+  "control_tokens": 432,
+  "full_score": 6,
+  "passed": true,
+  "raw_tokens": 1329,
+  "reduction_pct": 66.59,
+  "strategy": "position-aware issue summary",
+  "target_pct": 50,
+  "total_questions": 6
+}

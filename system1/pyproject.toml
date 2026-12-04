@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claims-intake"
+version = "0.1.0"
+description = "Deterministic agentic claims intake loop"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["claims_intake*"]
+
+[tool.setuptools.package-data]
+claims_intake = ["data/*.jsonl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

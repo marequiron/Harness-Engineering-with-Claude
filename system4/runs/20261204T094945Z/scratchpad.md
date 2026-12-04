@@ -1,0 +1,3 @@
+- shift A: 18 new defects, 2 critical
+- shift B: 18 new defects, 3 critical
+- shift C: 17 new defects, 2 critical

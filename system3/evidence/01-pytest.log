@@ -1,0 +1,46 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- system3\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: system3
+configfile: pyproject.toml
+testpaths: tests
+collecting ... collected 35 items
+
+tests/test_cli.py::test_cli_check_ok_exit_zero PASSED                    [  2%]
+tests/test_cli.py::test_cli_prints_ok PASSED                             [  5%]
+tests/test_cli.py::test_cli_missing_root_exit_one PASSED                 [  8%]
+tests/test_cli.py::test_cli_prints_fail PASSED                           [ 11%]
+tests/test_cli.py::test_cli_verbose_lists_checks PASSED                  [ 14%]
+tests/test_frontmatter.py::test_parse_simple_key_value PASSED            [ 17%]
+tests/test_frontmatter.py::test_parse_list_values PASSED                 [ 20%]
+tests/test_frontmatter.py::test_parse_returns_body PASSED                [ 22%]
+tests/test_frontmatter.py::test_missing_frontmatter_returns_empty PASSED [ 25%]
+tests/test_frontmatter.py::test_unterminated_frontmatter_raises PASSED   [ 28%]
+tests/test_frontmatter.py::test_quotes_are_stripped PASSED               [ 31%]
+tests/test_validator_files.py::test_root_claude_md_exists_check_passes PASSED [ 34%]
+tests/test_validator_files.py::test_root_claude_md_sections_check_passes PASSED [ 37%]
+tests/test_validator_files.py::test_package_claude_md_checks_pass PASSED [ 40%]
+tests/test_validator_files.py::test_package_extends_comment_points_to_root PASSED [ 42%]
+tests/test_validator_files.py::test_rules_directory_present PASSED       [ 45%]
+tests/test_validator_files.py::test_each_rule_has_paths PASSED           [ 48%]
+tests/test_validator_files.py::test_each_rule_glob_matches_files PASSED  [ 51%]
+tests/test_validator_files.py::test_each_rule_has_body PASSED            [ 54%]
+tests/test_validator_files.py::test_commands_present PASSED              [ 57%]
+tests/test_validator_files.py::test_command_frontmatter_and_body PASSED  [ 60%]
+tests/test_validator_report.py::test_report_ok_true PASSED               [ 62%]
+tests/test_validator_report.py::test_report_has_all_checks PASSED        [ 65%]
+tests/test_validator_report.py::test_report_render_starts_with_ok PASSED [ 68%]
+tests/test_validator_report.py::test_report_counts PASSED                [ 71%]
+tests/test_validator_report.py::test_duplicate_rule_detection PASSED     [ 74%]
+tests/test_validator_report.py::test_missing_root_claude_fails PASSED    [ 77%]
+tests/test_validator_report.py::test_invalid_skill_without_fork_fails PASSED [ 80%]
+tests/test_validator_skills.py::test_skills_directory_present PASSED     [ 82%]
+tests/test_validator_skills.py::test_skill_dir_name_matches_frontmatter PASSED [ 85%]
+tests/test_validator_skills.py::test_skill_uses_forked_context PASSED    [ 88%]
+tests/test_validator_skills.py::test_skill_has_description PASSED        [ 91%]
+tests/test_validator_skills.py::test_skill_name_is_kebab_case PASSED     [ 94%]
+tests/test_validator_skills.py::test_skill_declares_agent PASSED         [ 97%]
+tests/test_validator_skills.py::test_skill_body_is_nonempty PASSED       [100%]
+
+============================= 35 passed in 1.36s ==============================
+exit code: 0

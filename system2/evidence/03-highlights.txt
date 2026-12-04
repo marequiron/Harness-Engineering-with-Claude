@@ -1,0 +1,48 @@
+system2\retail_context\artifacts.py:1: """Write compression budget, per-question evaluation and a human report."""
+system2\retail_context\artifacts.py:14: compressed_tokens: int,
+system2\retail_context\artifacts.py:15: control_tokens: int,
+system2\retail_context\artifacts.py:17: control_context: str,
+system2\retail_context\artifacts.py:24: control_score = sum(1 for record in records if record["control_correct"])
+system2\retail_context\artifacts.py:25: reduction_pct = round((1 - compressed_tokens / raw_tokens) * 100, 2) if raw_tokens else 0.0
+system2\retail_context\artifacts.py:26: passed = compressed_tokens < raw_tokens * 0.5
+system2\retail_context\artifacts.py:29: "compressed_tokens": compressed_tokens,
+system2\retail_context\artifacts.py:30: "control_tokens": control_tokens,
+system2\retail_context\artifacts.py:31: "reduction_pct": reduction_pct,
+system2\retail_context\artifacts.py:36: "control_score": control_score,
+system2\retail_context\artifacts.py:46: (run_dir / "compressed.md").write_text(full_context, encoding="utf-8")
+system2\retail_context\artifacts.py:47: (run_dir / "control.md").write_text(control_context, encoding="utf-8")
+system2\retail_context\artifacts.py:53: f"- Compressed tokens: {compressed_tokens}",
+system2\retail_context\artifacts.py:54: f"- Reduction: {reduction_pct}% (target >= 50%)",
+system2\retail_context\artifacts.py:56: f"- Control score: {control_score}/{len(records)}",
+system2\retail_context\artifacts.py:58: "| Question | Full | Control | Full answer |",
+system2\retail_context\artifacts.py:64: f"{'PASS' if record['control_correct'] else 'FAIL'} | "
+system2\retail_context\compress.py:1: """Build a position-aware compressed context from a long support transcript."""
+system2\retail_context\compress.py:8: from .tokens import count_tokens
+system2\retail_context\compress.py:58: def build_compressed_context(conversation: list[dict[str, str]]) -> str:
+system2\retail_context\compress.py:59: """Compress a transcript into an issue map plus priority facts.
+system2\retail_context\compress.py:61: The highest-value identifiers are placed first and open questions last so
+system2\retail_context\compress.py:91: "# Compressed support context",
+system2\retail_context\compress.py:93: "## Critical facts (placed first to survive lost-in-the-middle)",
+system2\retail_context\compress.py:103: lines.extend(["", "## Open questions"])
+system2\retail_context\compress.py:108: def control_context(conversation: list[dict[str, str]], max_tokens: int) -> str:
+system2\retail_context\compress.py:115: cost = count_tokens(text)
+system2\retail_context\qa.py:118: "control_answer": baseline_answer,
+system2\retail_context\qa.py:119: "control_correct": is_correct(
+system2\retail_context\run.py:10: from .compress import build_compressed_context, control_context
+system2\retail_context\run.py:13: from .tokens import count_tokens
+system2\retail_context\run.py:23: description="Compress a long support transcript and evaluate answerability.",
+system2\retail_context\run.py:45: raw_tokens = count_tokens(raw_text)
+system2\retail_context\run.py:46: full_context = build_compressed_context(conversation)
+system2\retail_context\run.py:47: compressed_tokens = count_tokens(full_context)
+system2\retail_context\run.py:48: baseline = control_context(conversation, compressed_tokens)
+system2\retail_context\run.py:49: control_tokens = count_tokens(baseline)
+system2\retail_context\run.py:56: compressed_tokens=compressed_tokens,
+system2\retail_context\run.py:57: control_tokens=control_tokens,
+system2\retail_context\run.py:59: control_context=baseline,
+system2\retail_context\run.py:65: f"tokens: raw={raw_tokens} compressed={compressed_tokens} "
+system2\retail_context\run.py:66: f"reduction={budget['reduction_pct']}%"
+system2\retail_context\run.py:70: f"control={budget['control_score']}/{budget['total_questions']}"
+system2\retail_context\run.py:75: and budget["control_score"] < budget["full_score"]
+system2\retail_context\tokens.py:1: """One deterministic token counter shared by raw, compressed and control text."""
+system2\retail_context\tokens.py:19: def count_tokens(text: str) -> int:
+system2\retail_context\tokens.py:35: line_tokens = count_tokens(line)

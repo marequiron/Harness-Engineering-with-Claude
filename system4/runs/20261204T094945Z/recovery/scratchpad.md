@@ -1,0 +1,1 @@
+- shift C: 17 new defects, 2 critical

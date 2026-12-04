@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "id": "Q1",
+      "kind": "refund",
+      "question": "What is the order ID for the running shoes and what refund amount was promised?",
+      "expected_contains": ["A-1042", "89.99"]
+    },
+    {
+      "id": "Q2",
+      "kind": "tracking",
+      "question": "Which replacement has tracking TRK-88213 and what is its status?",
+      "expected_contains": ["TRK-88213", "in transit"]
+    },
+    {
+      "id": "Q3",
+      "kind": "missing_part",
+      "question": "What part is missing from the LumaDesk lamp and by what date did support promise to ship it?",
+      "expected_contains": ["power adapter", "2026-03-22"]
+    },
+    {
+      "id": "Q4",
+      "kind": "warranty",
+      "question": "What is the warranty claim ID for the PulseFit watch and what was the decision?",
+      "expected_contains": ["W-7719", "approved"]
+    },
+    {
+      "id": "Q5",
+      "kind": "billing",
+      "question": "What is the amount of the duplicate charge and the billing case ID?",
+      "expected_contains": ["54.00", "BILL-441"]
+    },
+    {
+      "id": "Q6",
+      "kind": "address",
+      "question": "What is the customer's new address and effective date?",
+      "expected_contains": ["742 Cedar Lane", "2026-03-25"]
+    }
+  ]
+}

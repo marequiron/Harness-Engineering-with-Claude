@@ -1,0 +1,41 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- system2\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: system2
+configfile: pyproject.toml
+testpaths: tests
+collecting ... collected 30 items
+
+tests/test_cli.py::test_cli_all_exits_zero_and_writes_artifacts PASSED   [  3%]
+tests/test_cli.py::test_budget_json_passes_and_reduces_over_half PASSED  [  6%]
+tests/test_cli.py::test_eval_jsonl_has_six_records_and_control_gap PASSED [ 10%]
+tests/test_compress.py::test_compression_contains_all_issue_anchors PASSED [ 13%]
+tests/test_compress.py::test_compression_preserves_amounts PASSED        [ 16%]
+tests/test_compress.py::test_compression_preserves_dates PASSED          [ 20%]
+tests/test_compress.py::test_compression_preserves_tracking PASSED       [ 23%]
+tests/test_compress.py::test_compression_reduces_tokens_below_half PASSED [ 26%]
+tests/test_compress.py::test_compression_is_deterministic PASSED         [ 30%]
+tests/test_compress.py::test_critical_facts_first_and_open_questions_last PASSED [ 33%]
+tests/test_eval.py::test_full_context_scores_six PASSED                  [ 36%]
+tests/test_eval.py::test_control_scores_less_than_full PASSED            [ 40%]
+tests/test_eval.py::test_eval_records_have_expected_schema PASSED        [ 43%]
+tests/test_extract.py::test_load_conversation_returns_turns PASSED       [ 46%]
+tests/test_extract.py::test_segment_issues_finds_all_threads PASSED      [ 50%]
+tests/test_extract.py::test_segment_issue_keys_are_in_order PASSED       [ 53%]
+tests/test_extract.py::test_extract_facts_finds_order_ids PASSED         [ 56%]
+tests/test_extract.py::test_extract_facts_finds_amounts_and_dates PASSED [ 60%]
+tests/test_extract.py::test_extract_facts_finds_tracking_claim_billing_and_address PASSED [ 63%]
+tests/test_qa.py::test_q1_refund PASSED                                  [ 66%]
+tests/test_qa.py::test_q2_tracking PASSED                                [ 70%]
+tests/test_qa.py::test_q3_missing_part PASSED                            [ 73%]
+tests/test_qa.py::test_q4_warranty PASSED                                [ 76%]
+tests/test_qa.py::test_q5_billing PASSED                                 [ 80%]
+tests/test_qa.py::test_q6_address PASSED                                 [ 83%]
+tests/test_qa.py::test_missing_fact_returns_none PASSED                  [ 86%]
+tests/test_tokens.py::test_count_tokens_empty PASSED                     [ 90%]
+tests/test_tokens.py::test_count_tokens_words_and_punctuation PASSED     [ 93%]
+tests/test_tokens.py::test_tokenize_splits_words_and_symbols PASSED      [ 96%]
+tests/test_tokens.py::test_truncate_to_tokens_prefers_whole_lines PASSED [100%]
+
+============================= 30 passed in 0.83s ==============================
+exit code: 0

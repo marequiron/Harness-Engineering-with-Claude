@@ -1,0 +1,41 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- system1\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: system1
+configfile: pyproject.toml
+testpaths: tests
+collecting ... collected 30 items
+
+tests/test_artifacts.py::test_write_creates_traces_summary_queues_escalations PASSED [  3%]
+tests/test_artifacts.py::test_summary_contains_case_table_and_counts PASSED [  6%]
+tests/test_artifacts.py::test_queue_files_match_outcomes PASSED          [ 10%]
+tests/test_artifacts.py::test_escalations_file_matches_outcomes PASSED   [ 13%]
+tests/test_artifacts.py::test_safe_name_replaces_unsafe_characters PASSED [ 16%]
+tests/test_cli.py::test_cli_all_runs_every_case_and_exits_zero PASSED    [ 20%]
+tests/test_cli.py::test_cli_case_filter_runs_only_named_case PASSED      [ 23%]
+tests/test_cli.py::test_cli_unknown_case_exits_one PASSED                [ 26%]
+tests/test_loop.py::test_tool_use_continues_then_end_turn_routes PASSED  [ 30%]
+tests/test_loop.py::test_end_turn_without_terminal_action_uses_classification_fallback PASSED [ 33%]
+tests/test_loop.py::test_end_turn_without_classification_escalates PASSED [ 36%]
+tests/test_loop.py::test_max_tokens_escalates_unexpected_stop_reason PASSED [ 40%]
+tests/test_loop.py::test_provider_exhausted_escalates PASSED             [ 43%]
+tests/test_loop.py::test_max_steps_exceeded_escalates PASSED             [ 46%]
+tests/test_loop.py::test_trace_has_one_entry_per_step_with_stop_reasons PASSED [ 50%]
+tests/test_loop.py::test_token_usage_is_summed_across_steps PASSED       [ 53%]
+tests/test_routing.py::test_route_when_confidence_and_docs_pass PASSED   [ 56%]
+tests/test_routing.py::test_escalate_missing_documentation PASSED        [ 60%]
+tests/test_routing.py::test_escalate_urgent_review PASSED                [ 63%]
+tests/test_routing.py::test_escalate_unknown_claim_type PASSED           [ 66%]
+tests/test_routing.py::test_explicit_route_tool_wins_over_classification PASSED [ 70%]
+tests/test_routing.py::test_explicit_escalate_tool_wins_over_route PASSED [ 73%]
+tests/test_tools.py::test_get_member_found_and_not_found PASSED          [ 76%]
+tests/test_tools.py::test_get_claim_found_and_not_found PASSED           [ 80%]
+tests/test_tools.py::test_check_coverage_covered_and_not_covered PASSED  [ 83%]
+tests/test_tools.py::test_classify_claim_complete_is_high_confidence PASSED [ 86%]
+tests/test_tools.py::test_classify_claim_incomplete_is_low_confidence PASSED [ 90%]
+tests/test_tools.py::test_classify_urgent_caps_confidence PASSED         [ 93%]
+tests/test_tools.py::test_route_claim_and_escalate_case PASSED           [ 96%]
+tests/test_tools.py::test_unknown_tool_and_tool_exception_are_error_results PASSED [100%]
+
+============================= 30 passed in 0.77s ==============================
+exit code: 0

@@ -1,0 +1,45 @@
+system1\claims_intake\agent.py:1: """The agentic loop driven by the model's stop_reason.
+system1\claims_intake\agent.py:3: The loop continues while the model asks for tools (``stop_reason ==
+system1\claims_intake\agent.py:4: "tool_use"``), finishes on ``"end_turn"``, and escalates on anything else or
+system1\claims_intake\agent.py:16: CONFIDENCE_THRESHOLD = 0.8
+system1\claims_intake\agent.py:17: MAX_STEPS_DEFAULT = 8
+system1\claims_intake\agent.py:21: case: Case, max_steps: int = MAX_STEPS_DEFAULT
+system1\claims_intake\agent.py:41: for step in range(1, max_steps + 1):
+system1\claims_intake\agent.py:57: "stop_reason": response.stop_reason,
+system1\claims_intake\agent.py:61: for tool in response.tool_uses
+system1\claims_intake\agent.py:67: if response.stop_reason == "tool_use":
+system1\claims_intake\agent.py:70: for tool_use in response.tool_uses:
+system1\claims_intake\agent.py:71: result = registry.execute(tool_use)
+system1\claims_intake\agent.py:75: "tool_use_id": result.tool_use_id,
+system1\claims_intake\agent.py:88: "tool_use_id": result.tool_use_id,
+system1\claims_intake\agent.py:99: if response.stop_reason == "end_turn":
+system1\claims_intake\agent.py:107: f"unexpected_stop_reason:{response.stop_reason}",
+system1\claims_intake\agent.py:109: response.stop_reason,
+system1\claims_intake\agent.py:117: case, "max_steps_exceeded", max_steps, None, total_tokens
+system1\claims_intake\agent.py:143: stop_reason=response.stop_reason,
+system1\claims_intake\agent.py:151: stop_reason=response.stop_reason,
+system1\claims_intake\agent.py:164: if confidence >= CONFIDENCE_THRESHOLD and complete:
+system1\claims_intake\agent.py:171: stop_reason=response.stop_reason,
+system1\claims_intake\agent.py:176: case, "no_terminal_action", step, response.stop_reason, tokens
+system1\claims_intake\agent.py:184: stop_reason: str | None,
+system1\claims_intake\agent.py:192: stop_reason=stop_reason,
+system1\claims_intake\artifacts.py:48: "stop_reason": outcome.stop_reason,
+system1\claims_intake\artifacts.py:95: f"{outcome.steps} | {outcome.stop_reason or ''} | {outcome.tokens} |"
+system1\claims_intake\models.py:29: stop_reason: str
+system1\claims_intake\models.py:34: def tool_uses(self) -> list[ToolUse]:
+system1\claims_intake\models.py:51: "type": "tool_use",
+system1\claims_intake\models.py:64: tool_use_id: str
+system1\claims_intake\models.py:90: stop_reason: str | None = None
+system1\claims_intake\provider.py:35: elif part.get("type") == "tool_use":
+system1\claims_intake\provider.py:46: stop_reason=str(data["stop_reason"]),
+system1\claims_intake\tools.py:17: def execute(self, tool_use: ToolUse) -> ToolResult:
+system1\claims_intake\tools.py:18: self.calls.append(tool_use.name)
+system1\claims_intake\tools.py:19: handler = getattr(self, f"_{tool_use.name}", None)
+system1\claims_intake\tools.py:22: tool_use_id=tool_use.id,
+system1\claims_intake\tools.py:23: name=tool_use.name,
+system1\claims_intake\tools.py:24: content={"error": f"unknown tool: {tool_use.name}"},
+system1\claims_intake\tools.py:29: tool_use_id=tool_use.id,
+system1\claims_intake\tools.py:30: name=tool_use.name,
+system1\claims_intake\tools.py:31: content=handler(**tool_use.input),
+system1\claims_intake\tools.py:35: tool_use_id=tool_use.id,
+system1\claims_intake\tools.py:36: name=tool_use.name,

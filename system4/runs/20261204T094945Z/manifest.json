@@ -1,0 +1,37 @@
+{
+  "shifts": [
+    {
+      "shift": "A",
+      "new_defects": 18,
+      "removed_by_prefilter": 0,
+      "critical": 2
+    },
+    {
+      "shift": "B",
+      "new_defects": 18,
+      "removed_by_prefilter": 18,
+      "critical": 3
+    },
+    {
+      "shift": "C",
+      "new_defects": 17,
+      "removed_by_prefilter": 36,
+      "critical": 2
+    }
+  ],
+  "raw_rows": 53,
+  "raw_bytes": 8575,
+  "hot_state_bytes": 152,
+  "recovery": {
+    "crash": "simulated crash after 7 rows in shift C",
+    "checkpoint_processed": 7,
+    "resumed_rows": 10,
+    "total_processed": 17,
+    "duplicates": 0,
+    "forks": 2
+  },
+  "forks": [
+    "DEF-0042",
+    "DEF-0049"
+  ]
+}

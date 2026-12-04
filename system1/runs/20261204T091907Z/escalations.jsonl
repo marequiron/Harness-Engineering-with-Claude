@@ -1,0 +1,3 @@
+{"action": "escalate", "case_id": "CLM-1002", "queue": null, "reason": "missing_documentation", "steps": 3, "stop_reason": "end_turn", "tokens": 219}
+{"action": "escalate", "case_id": "CLM-1003", "queue": null, "reason": "urgent_review", "steps": 3, "stop_reason": "end_turn", "tokens": 213}
+{"action": "escalate", "case_id": "CLM-1005", "queue": null, "reason": "unknown_claim_type", "steps": 3, "stop_reason": "end_turn", "tokens": 200}

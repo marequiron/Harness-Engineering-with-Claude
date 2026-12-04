@@ -1,0 +1,8 @@
+{
+  "crash": "simulated crash after 7 rows in shift C",
+  "checkpoint_processed": 7,
+  "resumed_rows": 10,
+  "total_processed": 17,
+  "duplicates": 0,
+  "forks": 2
+}

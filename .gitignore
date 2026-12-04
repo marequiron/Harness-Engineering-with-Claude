@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Scratch runs
+runs/smoke*
+
+# OS
+Thumbs.db
+.DS_Store
