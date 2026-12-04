@@ -1,0 +1,46 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: system${{ matrix.system }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["1", "2", "3", "4"]
+    defaults:
+      run:
+        working-directory: system${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: system${{ matrix.system }}/pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Validate Claude Code config
+        if: matrix.system == '3'
+        run: python -m team_config.run --check monorepo
+
+      - name: Run shift demo
+        if: matrix.system == '4'
+        run: python -m shift_orchestrator.run --demo --out runs/ci
