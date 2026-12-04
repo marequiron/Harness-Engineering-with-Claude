@@ -68,6 +68,14 @@ def _read(path: Path) -> str:
 
 def _glob_has_file(root: Path, pattern: str) -> bool:
     try:
+        # ``dir/**`` means "any file under dir". On Python < 3.13 pathlib
+        # only yields directories for a trailing ``**``, so handle that form
+        # explicitly instead of depending on the interpreter version.
+        if pattern.endswith("/**"):
+            base = root / pattern[: -len("/**")]
+            return base.is_dir() and any(
+                candidate.is_file() for candidate in base.rglob("*")
+            )
         return any(candidate.is_file() for candidate in root.glob(pattern))
     except (ValueError, NotImplementedError):
         return False
