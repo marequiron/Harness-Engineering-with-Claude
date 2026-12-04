@@ -39,7 +39,7 @@ jobs:
 
       - name: Validate Claude Code config
         if: matrix.system == '3'
-        run: python -m team_config.run --check monorepo
+        run: python -m team_config.run --check monorepo --verbose
 
       - name: Run shift demo
         if: matrix.system == '4'
