@@ -15,7 +15,8 @@ from typing import Any
 from .frontmatter import FrontmatterError, parse_frontmatter
 
 KEBAB_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
-EXTENDS_RE = re.compile(r"<!--\s*extends:\s*(?P<path>[^>]+?)\s*-->")
+# Package CLAUDE.md files import the root config with Claude Code @-import syntax.
+IMPORT_RE = re.compile(r"(?m)^@(?P<path>[^\s#]+)\s*$")
 
 
 @dataclass(frozen=True)
@@ -116,17 +117,21 @@ def validate(root: Path) -> Report:
         report.add("root_claude_md_surfaces", "## Surfaces" in text, "surfaces section")
         report.add("root_claude_md_commands", "## Commands" in text, "commands section")
 
-    # 2. Package CLAUDE.md hierarchy. Each package points back at the root file.
+    # 2. Package CLAUDE.md hierarchy. Each package imports the root via @ syntax.
     for package in _package_dirs(root):
         rel = package.relative_to(root).as_posix()
         claude = package / "CLAUDE.md"
         report.add(f"package_claude_md:{rel}", claude.is_file(), rel)
         if not claude.is_file():
             continue
-        match = EXTENDS_RE.search(_read(claude))
+        match = IMPORT_RE.search(_read(claude))
         target = (package / match.group("path").strip()).resolve() if match else None
-        detail = match.group("path").strip() if match else "missing extends comment"
-        report.add(f"package_extends:{rel}", target == root_claude.resolve(), detail)
+        detail = f"@{match.group('path').strip()}" if match else "missing @-import of root CLAUDE.md"
+        report.add(
+            f"package_imports_root:{rel}",
+            target == root_claude.resolve() if root_exists else False,
+            detail,
+        )
 
     # 3. Path-scoped rules. Every rule needs a glob that matches real files.
     rules_dir = root / ".claude" / "rules"

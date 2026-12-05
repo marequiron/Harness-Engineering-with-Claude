@@ -1,4 +1,5 @@
-<!-- extends: ../../CLAUDE.md -->
+@../../CLAUDE.md
+
 # packages/ui
 
 ## Scope

@@ -20,7 +20,7 @@ def build_minimal_monorepo(root: Path) -> Path:
     )
     write(
         root / "apps" / "api" / "CLAUDE.md",
-        "<!-- extends: ../../CLAUDE.md -->\n# api\n",
+        "@../../CLAUDE.md\n\n# api\n",
     )
     write(root / "apps" / "api" / "src" / "users.ts", "export {};\n")
     write(

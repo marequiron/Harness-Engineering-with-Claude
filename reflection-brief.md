@@ -198,10 +198,10 @@ monorepo/packages/ui/CLAUDE.md  design system: public API, accessibility, export
 monorepo/packages/shared/CLAUDE.md  shared types/helpers, no side effects
 ```
 
-Each package file starts with `<!-- extends: ../../CLAUDE.md -->`, which the
-validator resolves and confirms points at the root file. The root stays short
-and scannable; package files own the details that only apply inside that
-workspace.
+Each package file starts with a Claude Code `@-import` line,
+`@../../CLAUDE.md`, which imports the root config; the validator resolves that
+path and confirms it points at the root file. The root stays short and
+scannable; package files own the details that only apply inside that workspace.
 
 ### Which rules are path-scoped, and why not in root CLAUDE.md?
 
@@ -231,9 +231,9 @@ The fork gives incident triage its own context window. A noisy investigation
 instructed to return a summary only and never edit files or open pull requests.
 
 The validator checks: root `CLAUDE.md` exists with title/surfaces/commands
-sections; every package `CLAUDE.md` exists and its `extends` comment resolves to
-the root; every rule has non-empty `paths` globs that match at least one real
-file and no duplicated globs; the commands directory has frontmatter with a
+sections; every package `CLAUDE.md` exists and its `@-import` resolves to the
+root; every rule has non-empty `paths` globs that match at least one real file
+and no duplicated globs; the commands directory has frontmatter with a
 description, a body, and a kebab-case name; the skills directory has a directory
 name matching the declared `name`, `context: fork`, a description, a kebab-case
 name, an `agent`, and a non-empty body. Negative tests confirm a missing root
@@ -346,6 +346,72 @@ investigation work isolated from the shared shift state.
 - shift B: 18 new defects, 3 critical
 - shift C: 17 new defects, 2 critical
 ```
+
+---
+
+## 5. Cross-project synthesis
+
+### Three architectural layers (named files)
+
+| Layer | Where it lives (examples in this submission) | What it owns |
+| --- | --- | --- |
+| Agent/runtime loop (deterministic control flow) | `system1/claims_intake/agent.py` (`run_case`: the `tool_use` / `end_turn` / unexpected-`stop_reason` branches; step budget) and `system4/shift_orchestrator/orchestrator.py` (`run_shift`, `resume_shift`, crash injection, forked investigations) | Decides what happens next: continue, finalize, escalate, checkpoint, resume, or fork. The loop is code, not model text. |
+| State/context layer | `system1/claims_intake/artifacts.py` (traces/queues/escalations written per run); `system2/retail_context/compress.py` + `retail_context/artifacts.py` (position-aware compressed context and the budget/eval artifacts); `system4/shift_orchestrator/db.py` + `state.py` (SQLite cold store, SQL window, hot `state.json`, checkpoint, one-line scratchpad) | Decides what information enters a session and what survives it: compressed context, durable rows, compact hot state, and per-row checkpoints. |
+| Tooling/config/governance layer | `system1/claims_intake/tools.py` + `provider.py` (tool boundary / recorded provider); `system3/monorepo/CLAUDE.md` and package `CLAUDE.md` files (`@../../CLAUDE.md` imports), `.claude/rules/*.md`, `.claude/commands/review.md`, `.claude/skills/incident-triage/SKILL.md`; `system3/team_config/validator.py` (structural enforcement) | Exposes capabilities and guidance: callable tools, repo conventions, path-scoped rules, commands/skills, and automated checks that confirm the configuration is well-formed. |
+
+The same pattern repeats: a deterministic loop consumes bounded state and calls
+governed tools; configuration shapes behavior but the runtime enforces it.
+
+### Deterministic enforcement vs. prompt-based guidance
+
+**Deterministic (code enforces it, pass/fail or a hard branch):**
+- `system1/claims_intake/agent.py`: the exit is the model's `stop_reason`
+  (`tool_use` loops, `end_turn` finalizes, anything else escalates); guards
+  `MAX_STEPS_DEFAULT = 8` and `CONFIDENCE_THRESHOLD = 0.8` force escalation on
+  runaway/low-confidence cases (the 6-case run shows only `tool_use`/`end_turn`,
+  11/6 steps).
+- `system2/retail_context/artifacts.py`: the gate is arithmetic —
+  `compressed_tokens < raw_tokens * 0.5` and the same `count_tokens()` measures
+  raw/compressed/control (1,329 → 444, 66.59%, passed).
+- `system4/shift_orchestrator/db.py` + `orchestrator.py` + `state.py`: the SQL
+  pre-filter (`WHERE created_at > ? AND created_at <= ?`) admits only the window;
+  a checkpoint is written after every row and resume skips processed IDs; a stale
+  session is replaced (`STALENESS_THRESHOLD_SECONDS = 300`); forked
+  investigations are read-only (`wrote_back = False`).
+- `system3/team_config/validator.py`: structural rules are executable checks
+  (root/package hierarchy, `@-import` resolves to root, rule globs match real
+  files, command frontmatter/body, skill `context: fork`) — it exits nonzero on
+  failure (`OK 34/34` here).
+
+**Prompt/config guidance (steers the agent; content is not executed as logic):**
+- `system3/monorepo/CLAUDE.md` and the package `CLAUDE.md` files (loaded via
+  `@../../CLAUDE.md`) declare surfaces, conventions, and ownership.
+- `.claude/rules/*.md` give path-scoped guidance (API error handling,
+  accessibility, testing) that applies when matching files are touched.
+- `.claude/commands/review.md` and `.claude/skills/incident-triage/SKILL.md`
+  instruct *how* to review/triage (the skill is forked so it returns a summary
+  only). The validator proves these artifacts exist and are well-formed; the text
+  inside them guides behavior.
+
+In short: code decides control flow, budgets, filtering, and pass/fail;
+prompts/config decide intent and style within those bounds.
+
+### Token-reduction strategies compared (System 2 vs. System 4, real numbers)
+
+| Dimension | System 2 — context compression | System 4 — tiered state + pre-filter |
+| --- | --- | --- |
+| Goal | Fit a long transcript into context without losing answerability | Keep a multi-shift backlog operable across fresh sessions |
+| Mechanism | Position-aware summarization (`compress.py`): critical facts first, issue threads middle, open questions last | Cold rows in SQLite (`db.py`), compact hot state + checkpoint (`state.py`), one scratchpad line/shift; only the time window is loaded |
+| What is removed before use | Redundant transcript detail; middle content collapsed into anchored threads | Rows outside the window via SQL `WHERE created_at > ? AND created_at <= ?` (shift C: **17** returned of **53**, **36** history rows removed) |
+| Size/result | Raw **1,329** → compressed **444** tokens (**66.59%** reduction, < 50% target); control **432** tokens | Hot state **152 bytes** vs raw payload **8,575 bytes** (~1.77% of raw), under the 5,000-byte budget |
+| Quality/safety proof | Eval **6/6** correct on compressed vs **1/6** on the equal-sized truncation control | Crash/recovery: resumed **10** rows from checkpoint **7**, total **17**, **0** duplicates; replay is idempotent; forks are read-only (2 critical) |
+
+System 2 reduces *how much text* represents the same information (semantic
+compression, measured by tokens and Q&A correctness). System 4 reduces *what
+enters context at all* (structural/state reduction, measured by bytes and row
+counts) while preserving correctness through deterministic filtering and
+checkpointed resume. Both keep the authoritative source outside the prompt (raw
+transcript / SQLite) so compression never becomes the only copy.
 
 ---
 

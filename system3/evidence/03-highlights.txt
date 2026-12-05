@@ -1,52 +1,44 @@
+system3\team_config\frontmatter.py:8: from __future__ import annotations
+system3\team_config\frontmatter.py:10: from typing import Any
+system3\team_config\run.py:3: from __future__ import annotations
+system3\team_config\run.py:5: import argparse
+system3\team_config\run.py:6: from pathlib import Path
+system3\team_config\run.py:8: from .validator import validate
 system3\team_config\run.py:22: help="monorepo root holding CLAUDE.md and .claude/",
 system3\team_config\run.py:35: if args.verbose or not report.ok:
 system3\team_config\run.py:38: print("OK")
 system3\team_config\run.py:39: return 0 if report.ok else 1
 system3\team_config\validator.py:4: project. It checks the CLAUDE.md hierarchy, path-scoped rules, slash commands
-system3\team_config\validator.py:5: and forked skills, and produces a structured report the tests can inspect.
-system3\team_config\validator.py:41: def ok(self) -> bool:
-system3\team_config\validator.py:49: def failed_count(self) -> int:
-system3\team_config\validator.py:52: def failures(self) -> list[Check]:
-system3\team_config\validator.py:56: status = "OK" if self.ok else "FAIL"
-system3\team_config\validator.py:59: mark = "PASS" if check.passed else "FAIL"
-system3\team_config\validator.py:101: # 1. Root CLAUDE.md and the sections that keep it scannable.
-system3\team_config\validator.py:102: root_claude = root / "CLAUDE.md"
-system3\team_config\validator.py:104: report.add("root_claude_md_exists", root_exists, str(root_claude))
-system3\team_config\validator.py:107: report.add("root_claude_md_title", text.lstrip().startswith("#"), "title heading")
-system3\team_config\validator.py:108: report.add("root_claude_md_surfaces", "## Surfaces" in text, "surfaces section")
-system3\team_config\validator.py:109: report.add("root_claude_md_commands", "## Commands" in text, "commands section")
-system3\team_config\validator.py:111: # 2. Package CLAUDE.md hierarchy. Each package points back at the root file.
-system3\team_config\validator.py:114: claude = package / "CLAUDE.md"
-system3\team_config\validator.py:115: report.add(f"package_claude_md:{rel}", claude.is_file(), rel)
-system3\team_config\validator.py:131: parsed = _frontmatter(rule, report, f"rule_paths:{name}")
-system3\team_config\validator.py:138: report.add(f"rule_paths:{name}", bool(paths), ", ".join(paths))
-system3\team_config\validator.py:146: for pattern in paths:
-system3\team_config\validator.py:152: # 4. Slash commands with frontmatter and a body.
-system3\team_config\validator.py:153: commands_dir = root / ".claude" / "commands"
-system3\team_config\validator.py:154: command_files = sorted(commands_dir.glob("*.md")) if commands_dir.is_dir() else []
-system3\team_config\validator.py:155: report.add("commands_dir_exists", commands_dir.is_dir(), ".claude/commands")
-system3\team_config\validator.py:156: for command in command_files:
-system3\team_config\validator.py:157: name = command.stem
-system3\team_config\validator.py:158: parsed = _frontmatter(command, report, f"command_frontmatter:{name}")
-system3\team_config\validator.py:163: f"command_frontmatter:{name}",
-system3\team_config\validator.py:167: report.add(f"command_body:{name}", bool(body.strip()), f"{len(body.strip())} chars")
-system3\team_config\validator.py:168: report.add(f"command_name:{name}", bool(KEBAB_RE.match(name)), name)
-system3\team_config\validator.py:170: # 5. Forked skills. The directory name must match the declared name.
-system3\team_config\validator.py:171: skills_dir = root / ".claude" / "skills"
-system3\team_config\validator.py:172: skill_files = sorted(skills_dir.glob("*/SKILL.md")) if skills_dir.is_dir() else []
-system3\team_config\validator.py:173: report.add("skills_dir_exists", skills_dir.is_dir(), ".claude/skills")
-system3\team_config\validator.py:174: for skill in skill_files:
-system3\team_config\validator.py:175: directory = skill.parent.name
-system3\team_config\validator.py:176: parsed = _frontmatter(skill, report, f"skill_context_fork:{directory}")
-system3\team_config\validator.py:182: f"skill_dir_name:{directory}",
-system3\team_config\validator.py:187: f"skill_context_fork:{directory}",
-system3\team_config\validator.py:192: f"skill_description:{directory}",
-system3\team_config\validator.py:196: report.add(f"skill_name_format:{directory}", bool(KEBAB_RE.match(directory)), directory)
-system3\team_config\validator.py:198: f"skill_agent:{directory}",
-system3\team_config\validator.py:202: report.add(f"skill_body:{directory}", bool(body.strip()), f"{len(body.strip())} chars")
+system3\team_config\validator.py:8: from __future__ import annotations
+system3\team_config\validator.py:10: import re
+system3\team_config\validator.py:11: from dataclasses import dataclass, field
+system3\team_config\validator.py:12: from pathlib import Path
+system3\team_config\validator.py:13: from typing import Any
+system3\team_config\validator.py:15: from .frontmatter import FrontmatterError, parse_frontmatter
+system3\team_config\validator.py:18: # Package CLAUDE.md files import the root config with Claude Code @-import syntax.
+system3\team_config\validator.py:19: IMPORT_RE = re.compile(r"(?m)^@(?P<path>[^\s#]+)\s*$")
+system3\team_config\validator.py:42: def ok(self) -> bool:
+system3\team_config\validator.py:50: def failed_count(self) -> int:
+system3\team_config\validator.py:53: def failures(self) -> list[Check]:
+system3\team_config\validator.py:57: status = "OK" if self.ok else "FAIL"
+system3\team_config\validator.py:60: mark = "PASS" if check.passed else "FAIL"
+system3\team_config\validator.py:110: # 1. Root CLAUDE.md and the sections that keep it scannable.
+system3\team_config\validator.py:111: root_claude = root / "CLAUDE.md"
+system3\team_config\validator.py:113: report.add("root_claude_md_exists", root_exists, str(root_claude))
+system3\team_config\validator.py:116: report.add("root_claude_md_title", text.lstrip().startswith("#"), "title heading")
+system3\team_config\validator.py:117: report.add("root_claude_md_surfaces", "## Surfaces" in text, "surfaces section")
+system3\team_config\validator.py:118: report.add("root_claude_md_commands", "## Commands" in text, "commands section")
+system3\team_config\validator.py:120: # 2. Package CLAUDE.md hierarchy. Each package imports the root via @ syntax.
+system3\team_config\validator.py:123: claude = package / "CLAUDE.md"
+system3\team_config\validator.py:124: report.add(f"package_claude_md:{rel}", claude.is_file(), rel)
+system3\team_config\validator.py:127: match = IMPORT_RE.search(_read(claude))
+system3\team_config\validator.py:129: detail = f"@{match.group('path').strip()}" if match else "missing @-import of root CLAUDE.md"
+system3\team_config\validator.py:131: f"package_imports_root:{rel}",
+system3\team_config\validator.py:144: parsed = _frontmatter(rule, report, f"rule_paths:{name}")
+system3\team_config\validator.py:151: report.add(f"rule_paths:{name}", bool(paths), ", ".join(paths))
+system3\team_config\validator.py:159: for pattern in paths:
+system3\team_config\__init__.py:3: from .validator import Check, Report, validate
 system3\monorepo\CLAUDE.md:4: a shared design-system package. Read the nearest package `CLAUDE.md` before
-system3\monorepo\CLAUDE.md:13: ## Commands
-system3\monorepo\CLAUDE.md:16: - `/review` runs the review slash command for a diff.
 system3\monorepo\.claude\rules\api-error-handling.md:2: paths:
 system3\monorepo\.claude\rules\api-error-handling.md:9: - Map unknown failures to a 500 with a correlation id.
 system3\monorepo\.claude\rules\testing.md:2: paths:
@@ -54,3 +46,8 @@ system3\monorepo\.claude\rules\testing.md:8: - A bug fix needs a failing test fi
 system3\monorepo\.claude\rules\web-accessibility.md:2: paths:
 system3\monorepo\.claude\commands\review.md:8: 1. Read the diff and the nearest package `CLAUDE.md`.
 system3\monorepo\.claude\skills\incident-triage\SKILL.md:4: context: fork
+system3\monorepo\apps\api\CLAUDE.md:1: @../../CLAUDE.md
+system3\monorepo\apps\web\CLAUDE.md:1: @../../CLAUDE.md
+system3\monorepo\packages\shared\CLAUDE.md:1: @../../CLAUDE.md
+system3\monorepo\packages\shared\CLAUDE.md:6: Owns cross-package types and pure helpers. Nothing here may import from
+system3\monorepo\packages\ui\CLAUDE.md:1: @../../CLAUDE.md

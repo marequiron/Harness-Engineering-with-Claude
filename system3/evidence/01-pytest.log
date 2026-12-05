@@ -20,7 +20,7 @@ tests/test_frontmatter.py::test_quotes_are_stripped PASSED               [ 31%]
 tests/test_validator_files.py::test_root_claude_md_exists_check_passes PASSED [ 34%]
 tests/test_validator_files.py::test_root_claude_md_sections_check_passes PASSED [ 37%]
 tests/test_validator_files.py::test_package_claude_md_checks_pass PASSED [ 40%]
-tests/test_validator_files.py::test_package_extends_comment_points_to_root PASSED [ 42%]
+tests/test_validator_files.py::test_package_claude_md_imports_root PASSED [ 42%]
 tests/test_validator_files.py::test_rules_directory_present PASSED       [ 45%]
 tests/test_validator_files.py::test_each_rule_has_paths PASSED           [ 48%]
 tests/test_validator_files.py::test_each_rule_glob_matches_files PASSED  [ 51%]
@@ -42,5 +42,5 @@ tests/test_validator_skills.py::test_skill_name_is_kebab_case PASSED     [ 94%]
 tests/test_validator_skills.py::test_skill_declares_agent PASSED         [ 97%]
 tests/test_validator_skills.py::test_skill_body_is_nonempty PASSED       [100%]
 
-============================= 35 passed in 1.36s ==============================
+============================= 35 passed in 4.28s ==============================
 exit code: 0

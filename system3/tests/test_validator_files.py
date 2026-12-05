@@ -30,11 +30,13 @@ def test_package_claude_md_checks_pass():
         assert check(report, f"package_claude_md:{rel}").passed
 
 
-def test_package_extends_comment_points_to_root():
+def test_package_claude_md_imports_root():
     report = validate(MONOREPO)
 
-    for rel in ("apps/api", "apps/web", "packages/ui"):
-        assert check(report, f"package_extends:{rel}").passed
+    for rel in ("apps/api", "apps/web", "packages/shared", "packages/ui"):
+        result = check(report, f"package_imports_root:{rel}")
+        assert result.passed
+        assert result.detail.startswith("@../../CLAUDE.md")
 
 
 def test_rules_directory_present():
